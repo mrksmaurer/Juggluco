@@ -5,6 +5,9 @@ on:
     branches: [ "material3-portrait" ]
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -40,3 +43,20 @@ jobs:
           name: juggluco-material3-debug-arm64
           path: Common/build/outputs/apk/**/*.apk
           if-no-files-found: error
+
+      - name: Copy APK with a fixed name
+        run: |
+          apk=$(find Common/build/outputs/apk -name '*.apk' | head -n 1)
+          cp "$apk" juggluco-material3-debug-arm64.apk
+
+      - name: Publish as pre-release (direct download on the phone)
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: material3-test
+          name: Juggluco Material 3 (Testversion)
+          prerelease: true
+          make_latest: false
+          body: |
+            Automatischer Test-Build vom Branch material3-portrait, Commit ${{ github.sha }}.
+            Debug-Build (tk.glucodata.debug), installiert sich neben dem Original.
+          files: juggluco-material3-debug-arm64.apk
