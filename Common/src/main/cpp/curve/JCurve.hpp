@@ -40,6 +40,9 @@ extern const jugglucotext engtext;
 extern jugglucotext artext;
 extern jugglucotext fatext;
 
+#ifndef WEAROS
+extern bool tapmarkermode; //Material portrait shell active (curve.cpp)
+#endif
 struct JCurve {
 protected:
 JCurve()=default;
@@ -185,6 +188,8 @@ inline bool portraitReadable() const {
 #ifdef WEAROS
     return false;
 #else
+    if(tapmarkermode)
+        return false; //Material portrait shell: graph is drawn upright in portrait
     return portrait && !currentOrientationAsLandscape() && settings->data()->rotateText;
 #endif
     }
@@ -202,6 +207,8 @@ inline int graphRotationMode() const {
 #else
     if(physicalNanoVG)
         return 0;
+    if(tapmarkermode&&portrait)
+        return 0; //Material portrait shell: no rotated graph in portrait
     const int rotationState=displayRotationState.load(std::memory_order_relaxed);
     /* In either special large-screen mode the graph uses the current Android
      * surface directly as a landscape-style canvas.  For the elongated case

@@ -448,6 +448,9 @@ private  boolean getIsLightTheme() {
         return false; 
       }
 private boolean isLightTheme=false;
+boolean isLightAppTheme() {
+    return isLightTheme;
+    }
   private void updateRtl(Configuration config) {
         rtl = config.getLayoutDirection() == View.LAYOUT_DIRECTION_RTL;
 

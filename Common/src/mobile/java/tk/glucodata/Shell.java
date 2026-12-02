@@ -60,6 +60,12 @@ private static MainActivity owner=null;
 private static boolean chromeShown=false;
 private static boolean builtDark=false;
 
+/* The shell follows the app theme chosen in Settings; the graph's own
+   "Dark mode" switch also makes it dark. */
+private static boolean isDark(MainActivity act) {
+    return getInvertColors()||!act.isLightAppTheme();
+    }
+
 static boolean enabled() {
     return true;
     }
@@ -82,7 +88,7 @@ static Insets graphInsets(Insets bars) {
 /* Builds the shell around curve and returns the view for setContentView(). */
 static View build(MainActivity act,GlucoseCurve curve) {
     owner=act;
-    builtDark=getInvertColors();
+    builtDark=isDark(act);
     final ContextThemeWrapper themed=new ContextThemeWrapper(act,builtDark?R.style.Theme_Juggluco_M3_Dark:R.style.Theme_Juggluco_M3_Light);
     final View view=LayoutInflater.from(themed).inflate(R.layout.m3_shell,null,false);
     root=view;
@@ -388,9 +394,10 @@ static void refresh() {
             metaView.setText(R.string.m3_no_value);
             }
         unitView.setText(Natives.getunit()==1?R.string.mmolL:R.string.mgdL);
-        final long start=Natives.getstarttime();
-        if(start>0)
-            dateButton.setText(DateFormat.getDateInstance(DateFormat.MEDIUM).format(new Date(start*1000L)));
+        /* getendtime() is in milliseconds: show the day at the right end of the graph. */
+        final long end=Natives.getendtime()-1000L;
+        if(end>0)
+            dateButton.setText(DateFormat.getDateInstance(DateFormat.MEDIUM).format(new Date(end)));
         alarmBanner.setVisibility(Natives.getisalarm()?View.VISIBLE:View.GONE);
         syncSwitches();
         }
