@@ -275,6 +275,8 @@ void setdiffcurrent(bool val) {
     void    initfont(NVGcontext* avg);
      void   sidenum(NVGcontext* avg,const float posx,const float posy,const char *buf,const int len,const bool hit);
      bool    glucosepointinfo(NVGcontext* avg,time_t tim,uint32_t value,   float posx, float posy);
+     void    tapmarkercandidate(uint32_t tim,uint32_t value,float posx,float posy);
+     void    drawtapmarker(NVGcontext* avg);
      bool    glucosepoint(NVGcontext* avg,time_t tim,uint32_t value,   float posx, float posy);
     template <class TX,class TY> void    showScan(NVGcontext* avg,const ScanData *low,const ScanData *high,  const TX &transx,  const TY &transy,const int colorindex);
      void    makecircle(NVGcontext* avg,float posx,float posy);

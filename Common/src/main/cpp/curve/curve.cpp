@@ -865,7 +865,140 @@ extern vector<NumDisplay*> numdatas;
 
 
 
+/*
+ * Tap marker (Material portrait UI).
+ * When tapmarkermode is on, a tap in the graph no longer opens the native
+ * menus.  Instead the glucose value nearest to the tapped time is marked with
+ * a vertical line and its time, value and change per 5 minutes are shown.
+ * The marker stays at that time until the graph is moved or tapped again.
+ */
+bool tapmarkermode=false;
+uint32_t tapmarkertime=0;
+float tapmarkertapx=-1.0f;
+static struct {
+    bool found;
+    bool needslope;
+    uint32_t tim;
+    uint32_t value;
+    float x,y;
+    float slope; //value units (mg/dL*10) per second
+    } tapmark{};
+static uint32_t tapmarkprevtim=0,tapmarkprevvalue=0;
+
+static inline uint32_t tapmarkabsdiff(uint32_t a,uint32_t b) {
+    return a>b?a-b:b-a;
+    }
+void JCurve::tapmarkercandidate(uint32_t tim,uint32_t value,float posx,float posy) {
+    constexpr const int maxneighbour=15*60;
+    if(tapmark.found&&tapmark.needslope&&tim!=tapmark.tim) {
+        const int dt=(int)tim-(int)tapmark.tim;
+        if(abs(dt)<=maxneighbour) {
+            tapmark.slope=((float)value-(float)tapmark.value)/dt;
+            tapmark.needslope=false;
+            }
+        }
+    bool better=false;
+    if(tapmarkertapx>=0.0f)
+        better=!tapmark.found||fabsf(posx-tapmarkertapx)<fabsf(tapmark.x-tapmarkertapx);
+    else if(tapmarkertime)
+        better=!tapmark.found||tapmarkabsdiff(tim,tapmarkertime)<tapmarkabsdiff(tapmark.tim,tapmarkertime);
+    if(better) {
+        tapmark.found=true;
+        tapmark.tim=tim;
+        tapmark.value=value;
+        tapmark.x=posx;
+        tapmark.y=posy;
+        tapmark.slope=0.0f;
+        tapmark.needslope=true;
+        const int dt=(int)tim-(int)tapmarkprevtim;
+        if(tapmarkprevtim&&dt!=0&&abs(dt)<=maxneighbour) {
+            tapmark.slope=((float)value-(float)tapmarkprevvalue)/dt;
+            tapmark.needslope=false;
+            }
+        }
+    tapmarkprevtim=tim;
+    tapmarkprevvalue=value;
+    }
+
+void JCurve::drawtapmarker(NVGcontext* avg) {
+    const bool newtap=tapmarkertapx>=0.0f;
+    if(tapmark.found) {
+        if(newtap&&tapmarkertime&&tapmark.tim==tapmarkertime) {
+            //Second tap on the same value removes the marker
+            tapmarkertime=0;
+            }
+        else {
+            tapmarkertime=tapmark.tim;
+            const float posx=tapmark.x,posy=tapmark.y;
+            nvgStrokeColor(avg,*getblack());
+            nvgFillColor(avg,*getblack());
+            nvgStrokeWidth(avg,density*1.0f);
+            nvgBeginPath(avg);
+            if(portraitReadable()) {
+                nvgMoveTo(avg,dleft,posy);
+                nvgLineTo(avg,dleft+dwidth,posy);
+                }
+            else {
+                nvgMoveTo(avg,posx,dtop);
+                nvgLineTo(avg,posx,dtop+dheight);
+                }
+            nvgStroke(avg);
+            nvgBeginPath(avg);
+            nvgCircle(avg,posx,posy,pointRadius*1.6f);
+            nvgFill(avg);
+
+            constexpr int maxbuf=80;
+            char buf[maxbuf];
+            struct tm tmbuf;
+            const time_t tim=tapmark.tim;
+            struct tm *tms=localtime_r(&tim,&tmbuf);
+            int len=mktime(tms->tm_hour,mktmmin(tms),buf);
+            nvgFontSize(avg, smallsize);
+            nvgTextAlign(avg,NVG_ALIGN_CENTER|NVG_ALIGN_MIDDLE);
+            if(portraitReadable()) {
+                drawText(avg,posx+smallsize*.92f,posy,buf,buf+len);
+                }
+            else {
+                float cor=((posy-dtop)<(dheight/2))?smallsize:-smallsize;
+                drawText(avg,posx,posy+cor*.92f,buf,buf+len);
+                }
+            char *buf2=buf+len;
+            *buf2++='\n';
+            const int left=maxbuf-len-1;
+            int len2=snprintf(buf2,left,gformat, ::gconvert(tapmark.value,glunit));
+            if(!tapmark.needslope) {
+                const float delta=::gconvert(fabsf(tapmark.slope)*300.0f,glunit);
+                const char sign=tapmark.slope<0.0f?'-':'+';
+                len2+=snprintf(buf2+len2,left-len2,"  %c",sign);
+                len2+=snprintf(buf2+len2,left-len2,gformat,delta);
+                len2+=snprintf(buf2+len2,left-len2,"/5min");
+                }
+            sidenum(avg,posx,posy,buf2,len2,true);
+#ifndef DONTTALK
+            if(speakout&&newtap) {
+                speak(buf);
+                }
+#endif
+            selshown=true;
+            }
+        }
+    else {
+        if(newtap)
+            tapmarkertime=0;
+        }
+    tapmark.found=false;
+    tapmarkprevtim=0;
+    tapmarkprevvalue=0;
+    tapmarkertapx=-1.0f;
+    }
+
  bool    JCurve::glucosepointinfo(NVGcontext* avg,time_t tim,uint32_t value,   float posx, float posy) {
+#ifndef WEAROS
+    if(tapmarkermode) {
+        tapmarkercandidate(tim,value,posx,posy);
+        return false;
+        }
+#endif
     if((!selshown&&nearby(posx-tapx,posy-tapy,density))) {
         constexpr int maxbuf=60;
         char buf[maxbuf];

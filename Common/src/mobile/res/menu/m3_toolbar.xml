@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+    <item android:id="@+id/m3_search" android:icon="@drawable/m3_ic_search" android:title="@string/search" app:showAsAction="always"/>
+    <group android:id="@+id/m3_group_switches" android:checkableBehavior="all">
+        <item android:id="@+id/m3_systemui" android:title="@string/system_ui" app:showAsAction="never"/>
+        <item android:id="@+id/m3_darkmode" android:title="@string/darkmode" app:showAsAction="never"/>
+        <item android:id="@+id/m3_float" android:title="@string/floatname" app:showAsAction="never"/>
+    </group>
+    <group android:id="@+id/m3_group_actions">
+        <item android:id="@+id/m3_talk" android:title="@string/talk" app:showAsAction="never"/>
+        <item android:id="@+id/m3_chatgpt" android:title="@string/jgchat_chatgpt" app:showAsAction="never"/>
+        <item android:id="@+id/m3_export" android:title="@string/export" app:showAsAction="never"/>
+        <item android:id="@+id/m3_mirror" android:title="@string/mirror" app:showAsAction="never"/>
+        <item android:id="@+id/m3_watch" android:title="@string/watches" app:showAsAction="never"/>
+        <item android:id="@+id/m3_about" android:title="@string/aboutname" app:showAsAction="never"/>
+        <item android:id="@+id/m3_close" android:title="@string/closename" app:showAsAction="never"/>
+    </group>
+</menu>

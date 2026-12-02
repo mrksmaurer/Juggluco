@@ -674,7 +674,11 @@ static private boolean startv1=true;
             if (down ) {
                 final float x=graphX(event.getX(),event.getY());
                 final float y=graphY(event.getX(),event.getY());
+                if(!isWearable&&Shell.enabled())
+                    Natives.setTapMarkerMode(true);
                 long choice = Natives.tap(x, y);
+                if(!isWearable)
+                    post(Shell::refresh);
                 if(choice==-2L) 
                     return true;
                 if(choice!=-1L) {
@@ -812,12 +816,16 @@ static private boolean startv1=true;
                         requestRender();
                    }
                 else {
+                    if(!isWearable)
+                        Natives.clearTapMarker();
                     final float logicalDistanceX=graphDistanceX(distanceX,distanceY);
                     final float logicalDistanceY=graphDistanceY(distanceX,distanceY);
                     final float oldy=graphY(e1.getX(),e1.getY());
                     final float newy=graphY(e2.getX(),e2.getY());
                     if(Natives.translate(logicalDistanceX,logicalDistanceY,oldy,newy)!=0)
                         requestRender();
+                    if(!isWearable)
+                        Shell.refreshSoon();
                         }
                     }
             return true;
@@ -869,6 +877,8 @@ static private boolean startv1=true;
                 }
 
                 requestRender();
+                if(!isWearable)
+                    Shell.refreshSoon();
             }
 
         }
@@ -907,6 +917,8 @@ static private boolean startv1=true;
                 if(absx>2000.0&&absx>abs(logicalVelocityY)) {
                     Natives.flingX(logicalVelocityX);
                     requestRender();
+                    if(!isWearable)
+                        Shell.refreshSoon();
                 }
                 return true;
             }

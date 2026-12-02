@@ -269,7 +269,7 @@ private void startdisplay() {
              int oldScreenWidth=screenwidth;
              int oldScreenHeight=screenheight;
              setsizes(this);
-             Insets  insets = windowInsets.getInsets(WindowInsetsCompat.Type.systemBars());
+             Insets  insets = Shell.graphInsets(windowInsets.getInsets(WindowInsetsCompat.Type.systemBars()));
              boolean geometryChanged=oldScreenWidth!=screenwidth||oldScreenHeight!=screenheight||
                      systembarLeft!=insets.left||systembarTop!=insets.top||
                      systembarRight!=insets.right||systembarBottom!=insets.bottom;
@@ -299,7 +299,13 @@ private void startdisplay() {
 
       lightBars(!getInvertColors( ));
       }
-    setContentView(curve);
+    if(!isWearable&&Shell.enabled()) {
+        if(Applic.Nativesloaded)
+            Natives.setTapMarkerMode(true);
+        setContentView(Shell.build(this,curve));
+        }
+    else
+        setContentView(curve);
 
 if(!isWearable) {
     applyScreenOrientation(getResources().getConfiguration());
@@ -698,7 +704,8 @@ if(!isWearable) {
     else {
         canRotate=Build.VERSION.SDK_INT < 36||!largeScreen;
         if(!largeScreen) {
-            wanted=getMenuLandscapeOrientation(config);
+            /* Material shell: portrait with buttons is the default on phones. */
+            wanted=Shell.enabled()?ActivityInfo.SCREEN_ORIENTATION_PORTRAIT:getMenuLandscapeOrientation(config);
             }
         else if(android16LargeScreen) {
             /* Normally covered by lockFirstLandscape above. */
@@ -1424,8 +1431,10 @@ public void onConfigurationChanged(Configuration newConfig) {
     /* Recreate Menus only after all configuration-dependent geometry above
      * has been updated. Menus.show() may have been requested while
      * removeconfig() was unwinding Settings/Display. */
-    if(!isWearable)
+    if(!isWearable) {
+        Shell.configurationChanged(this,newConfig);
         Menus.configurationChanged(this,newConfig);
+        }
 //        curve.requestOverlayLayout();
 
    }

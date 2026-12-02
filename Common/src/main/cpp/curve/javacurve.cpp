@@ -568,6 +568,21 @@ extern "C" JNIEXPORT jlong JNICALL fromjava(tap) (JNIEnv *env, jclass clazz,jflo
  return appcurve.screentap(x,y);
  }
 
+#ifndef WEAROS
+extern bool tapmarkermode;
+extern uint32_t tapmarkertime;
+extern "C" JNIEXPORT void JNICALL fromjava(setTapMarkerMode) (JNIEnv *env, jclass clazz,jboolean val) {
+    tapmarkermode=val;
+    if(!val)
+        tapmarkertime=0;
+    }
+extern "C" JNIEXPORT jboolean JNICALL fromjava(getTapMarkerMode) (JNIEnv *env, jclass clazz) {
+    return tapmarkermode;
+    }
+extern "C" JNIEXPORT void JNICALL fromjava(clearTapMarker) (JNIEnv *env, jclass clazz) {
+    tapmarkertime=0;
+    }
+#endif
 int64_t longpress(float x,float y);
 extern "C" JNIEXPORT jlong JNICALL fromjava(longpress) (JNIEnv *env, jclass clazz,jfloat x,jfloat y) {
  return appcurve.longpress(x,y);

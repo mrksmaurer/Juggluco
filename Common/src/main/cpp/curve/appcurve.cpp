@@ -2169,12 +2169,22 @@ int oldtapx=tapx;
 tapx=-8000;
 #endif
 
+#ifndef WEAROS
+        extern bool tapmarkermode;
+        extern float tapmarkertapx;
+        tapmarkertapx=tapmarkermode?tapx:-1.0f;
+        const bool curveshown=!displaycurve(avg,nu);
+        if(tapmarkermode)
+            drawtapmarker(avg);
+        if( curveshown&&( (!tapmarkermode&&tapx>=0&&!selshown&&(selmenu=getmenu(tapx,dwidth),true))||nrmenu)) {
+#else
         if( !displaycurve(avg,nu)&&( ((tapx
 #ifdef WEAROSx
 
         =oldtapx
 #endif
                 )>=0&&!selshown&&(selmenu=getmenu(tapx,dwidth),true))||nrmenu)) {
+#endif
           showtext( avg ,nu,selmenu) ;
            }
         }

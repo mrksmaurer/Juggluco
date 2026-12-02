@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="m3_nav_glucose">Glucose</string>
+    <string name="m3_nav_entries">Entries</string>
+    <string name="m3_nav_stats">Statistics</string>
+    <string name="m3_nav_sensor">Sensor</string>
+    <string name="m3_nav_settings">Settings</string>
+    <string name="m3_amount">Amount</string>
+    <string name="m3_layers">Layers</string>
+    <string name="m3_more">More options</string>
+    <string name="m3_quick_switches">Quick switches</string>
+    <string name="m3_stop_alarm">Stop alarm</string>
+    <string name="m3_alarm_running">Alarm</string>
+    <string name="m3_no_value">No current value</string>
+    <string name="m3_minutes_ago">%d min ago</string>
+    <string name="m3_just_now">just now</string>
+    <string name="m3_trend_up_fast">Rising fast</string>
+    <string name="m3_trend_up">Rising</string>
+    <string name="m3_trend_flat">Stable</string>
+    <string name="m3_trend_down">Falling</string>
+    <string name="m3_trend_down_fast">Falling fast</string>
+</resources>

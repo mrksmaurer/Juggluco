@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:id="@+id/m3_nav_glucose" android:icon="@drawable/m3_ic_glucose" android:title="@string/m3_nav_glucose"/>
+    <item android:id="@+id/m3_nav_entries" android:icon="@drawable/m3_ic_list" android:title="@string/m3_nav_entries"/>
+    <item android:id="@+id/m3_nav_stats" android:icon="@drawable/m3_ic_stats" android:title="@string/m3_nav_stats"/>
+    <item android:id="@+id/m3_nav_sensor" android:icon="@drawable/m3_ic_sensor" android:title="@string/m3_nav_sensor"/>
+    <item android:id="@+id/m3_nav_settings" android:icon="@drawable/m3_ic_settings" android:title="@string/m3_nav_settings"/>
+</menu>

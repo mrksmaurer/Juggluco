@@ -1,0 +1,42 @@
+name: Build APK
+
+on:
+  push:
+    branches: [ "material3-portrait" ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Install Android SDK packages
+        run: |
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" \
+            "platforms;android-36" "build-tools;36.0.0" \
+            "ndk;30.0.16248370" "cmake;4.1.2"
+
+      - name: Point Gradle at the runner SDK
+        run: |
+          printf 'sdk.dir=%s\ncmake.dir=%s/cmake/4.1.2\n' "$ANDROID_HOME" "$ANDROID_HOME" > local.properties
+
+      - name: Build debug APK (arm64)
+        run: |
+          chmod +x gradlew
+          ./gradlew --no-daemon --stacktrace :Common:assembleMobileLibre3SiDexNogoogleDebug -Pabi=arm64-v8a
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: juggluco-material3-debug-arm64
+          path: Common/build/outputs/apk/**/*.apk
+          if-no-files-found: error
